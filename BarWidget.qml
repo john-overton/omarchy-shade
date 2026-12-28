@@ -52,6 +52,12 @@ BarWidget {
     for (var i = 0; i < presets.length; i++) if (matchesCurrent(presets[i].values)) return i
     return -1
   }
+  // The preset loaded once at login, by name; "" keeps whatever was last used.
+  property string defaultPreset: ""
+  // True from the moment this turns out to be the first start since login
+  // until the startup picture has been loaded.
+  property bool startupPending: false
+
   // The row whose delete button is armed.
   property int deletingPreset: -1
   // What the text prompt is for while it is up: { kind: "add", values: {…} },
@@ -113,6 +119,8 @@ BarWidget {
     }
     var saved = cleanPresets(setting("presets", []))
     if (JSON.stringify(saved) !== JSON.stringify(presets)) presets = saved
+    var wanted = cleanName(setting("defaultPreset", ""))
+    defaultPreset = presetIndex(wanted) !== -1 ? wanted : ""
     var folded = setting("collapsed", ({}))
     collapsed = { picture: folded.picture === true, color: folded.color === true, presets: folded.presets === true,
       schedule: folded.schedule !== false }
@@ -193,6 +201,7 @@ BarWidget {
     entry.enabled = pictureEnabled
     for (var i = 0; i < controlNames.length; i++) entry[controlNames[i]] = root[controlNames[i]]
     entry.presets = presets
+    entry.defaultPreset = defaultPreset
     entry.collapsed = collapsed
     entry.schedule = { enabled: scheduleEnabled, transition: transitionAmount, unit: transitionUnit, slots: scheduleSlots }
     entry.scheduleStamp = scheduleStamp
@@ -208,8 +217,52 @@ BarWidget {
     return false
   }
 
-  onSettingsChanged: if (settingsArrived()) { loadSettings(); apply() }
-  Component.onCompleted: if (settingsArrived()) { loadSettings(); apply() }
+  onSettingsChanged: if (settingsArrived()) { loadSettings(); apply(); applyStartup() }
+  Component.onCompleted: {
+    if (settingsArrived()) { loadSettings(); apply() }
+    if (!previewMode) startupCheck.running = true
+  }
+
+  // ---- Startup
+
+  // Once per login: the schedule's current preset when the schedule is on,
+  // otherwise the default preset, otherwise the picture as it was left.
+  function applyStartup() {
+    if (!startupPending || !settingsArrived()) return
+    startupPending = false
+    if (scheduleEnabled && scheduleSlots.length > 0) {
+      var due = currentSlot(new Date())
+      var scheduled = due ? presetIndex(due.slot.preset) : -1
+      // A fade that is still inside its window is already under way.
+      if (scheduled !== -1 && !transition) finishTransition(presets[scheduled].values, due.stamp)
+      return
+    }
+    var index = presetIndex(defaultPreset)
+    if (defaultPreset !== "" && index !== -1) applyPreset(index)
+  }
+
+  // "" (last used), then each preset in turn.
+  function cycleDefaultPreset(step) {
+    var names = [""]
+    for (var i = 0; i < presets.length; i++) names.push(presets[i].name)
+    var at = Math.max(0, names.indexOf(defaultPreset))
+    defaultPreset = names[((at + step) % names.length + names.length) % names.length]
+    persist()
+  }
+
+  Process {
+    // The marker sits in the login session's runtime directory, so a shell
+    // restart is not a startup. noclobber makes one of several bars win.
+    id: startupCheck
+    command: ["bash", "-c", "set -o noclobber; : 2>/dev/null > \"${XDG_RUNTIME_DIR:-/tmp}/omarchy-picture-started\" && echo first"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        if (String(text || "").trim() !== "first") return
+        root.startupPending = true
+        root.applyStartup()
+      }
+    }
+  }
 
   // ---- Applying
 
@@ -364,6 +417,7 @@ BarWidget {
     var slots = []
     for (var i = 0; i < scheduleSlots.length; i++)
       slots.push({ time: scheduleSlots[i].time, preset: scheduleSlots[i].preset === list[index].name ? renamed : scheduleSlots[i].preset })
+    if (defaultPreset === list[index].name) defaultPreset = renamed
     list[index] = { name: renamed, values: list[index].values }
     presets = list
     scheduleSlots = slots
@@ -376,6 +430,7 @@ BarWidget {
     var list = copyPresets()
     var removed = list.splice(index, 1)[0].name
     presets = list
+    if (defaultPreset === removed) defaultPreset = ""
     // A scheduled time with nothing to switch to goes with it.
     var slots = []
     for (var i = 0; i < scheduleSlots.length; i++)
@@ -684,6 +739,18 @@ BarWidget {
       var names = []
       for (var i = 0; i < root.presets.length; i++) names.push(root.presets[i].name)
       return names.join("\n")
+    }
+    // omarchy-shell picture defaultPreset Daytime   ("none" keeps the last used picture)
+    function defaultPreset(name: string): string {
+      var clean = root.cleanName(name)
+      if (clean === "" || clean === "none") {
+        root.defaultPreset = ""
+      } else {
+        if (root.presetIndex(clean) === -1) return "no preset named " + clean
+        root.defaultPreset = clean
+      }
+      root.persist()
+      return root.defaultPreset === "" ? "none" : root.defaultPreset
     }
     // omarchy-shell picture schedule on|off
     function schedule(enabled: string): string {
@@ -1225,6 +1292,37 @@ BarWidget {
           fontFamily: root.fontFamily
           tooltipText: strings.t("presets.addTooltip")
           onClicked: root.askName({ kind: "add", values: root.currentValues() }, strings.t("presets.addPrompt"))
+        }
+
+        Item {
+          visible: root.presets.length > 0
+          width: parent.width
+          implicitHeight: Math.max(startupLabel.implicitHeight, startupChoice.implicitHeight) + Style.space(6)
+
+          Text {
+            id: startupLabel
+            textFormat: Text.PlainText
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            text: strings.t("presets.startup")
+            color: root.foreground
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.body
+          }
+
+          Button {
+            id: startupChoice
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, parent.width - startupLabel.width - Style.space(12))
+            text: root.defaultPreset !== "" ? root.defaultPreset : strings.t("presets.startupLast")
+            bordered: true
+            foreground: root.foreground
+            fontFamily: root.fontFamily
+            tooltipText: strings.t("presets.startupTooltip")
+            onClicked: root.cycleDefaultPreset(1)
+            onRightClicked: root.cycleDefaultPreset(-1)
+          }
         }
       }
 

@@ -49,5 +49,8 @@
   "schedule.remove": "Remove this time",
   "schedule.transition": "Transition",
   "schedule.seconds": "sec",
-  "schedule.minutes": "min"
+  "schedule.minutes": "min",
+  "presets.startup": "At startup",
+  "presets.startupLast": "Last used",
+  "presets.startupTooltip": "The preset loaded when you log in. Click for the next choice, right-click for the previous one. While the schedule is on, it decides instead."
 }

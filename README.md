@@ -19,6 +19,7 @@ Click the half-shaded circle in the bar.
 - **Picture**: brightness, contrast, saturation, gamma, warmth.
 - **Color**: tint (green to magenta) and separate red, green and blue gains.
 - **Presets**: *Add preset* saves the current sliders under a name. Click a preset to apply it; the buttons on its row overwrite it with the current sliders, rename it, or delete it (click twice).
+  *At startup* chooses the preset loaded when you log in, or *Last used* to keep the picture as it was left. While the schedule is on, the schedule's current preset is loaded instead.
 - **Schedule**: up to three start times, each with a preset, and a transition of 0 to 120 seconds or minutes. The fade begins at the start time.
 
 The picture follows a slider as you drag it. Double-click or right-click a slider to put it back to normal. The button beside the title resets everything, and the switch (or a right-click on the bar icon) turns the adjustments off and on for a before/after comparison. Click a section title to fold it away.
@@ -43,6 +44,7 @@ omarchy-shell picture preset "Night"         # apply a preset
 omarchy-shell picture savePreset "Night"     # save the current sliders under a name
 omarchy-shell picture deletePreset "Night"
 omarchy-shell picture presets                # list them
+omarchy-shell picture defaultPreset "Daytime" # preset loaded at login; "none" keeps the last used picture
 omarchy-shell picture schedule on            # or off
 omarchy-shell picture show                   # open the popup; hide closes it
 ```
