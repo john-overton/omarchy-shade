@@ -6,13 +6,13 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Picture controls for the whole screen. The numbers live in this widget's
-// shell.json entry; picture-apply bakes them into a Hyprland screen shader.
+// Shade: picture controls for the whole screen. The numbers live in this widget's
+// shell.json entry; shade-apply bakes them into a Hyprland screen shader.
 // Hyprland drops the shader on every config reload (a theme switch, an edit
 // to hyprland.lua), so it is put back whenever one is announced.
 BarWidget {
   id: root
-  moduleName: "john.picture"
+  moduleName: "john.shade"
 
   // `omarchy agent look` renders the widget off-screen; it must not touch
   // the real picture.
@@ -21,7 +21,7 @@ BarWidget {
   readonly property color foreground: bar ? bar.foreground : Commons.Color.popups.text
   readonly property color dim: Qt.darker(foreground, 1.4)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property string applyPath: Qt.resolvedUrl("picture-apply").toString().replace(/^file:\/\//, "")
+  readonly property string applyPath: Qt.resolvedUrl("shade-apply").toString().replace(/^file:\/\//, "")
 
   property bool opened: false
   property bool pictureEnabled: true
@@ -35,7 +35,7 @@ BarWidget {
   property real green: 1
   property real blue: 1
 
-  // name -> [minimum, maximum, neutral], in the order picture-apply takes them.
+  // name -> [minimum, maximum, neutral], in the order shade-apply takes them.
   readonly property var controls: ({
     brightness: [0.5, 1.5, 1], contrast: [0.5, 1.5, 1], saturation: [0, 2, 1], gamma: [0.5, 1.5, 1],
     warmth: [-1, 1, 0], tint: [-1, 1, 0], red: [0.5, 1.5, 1], green: [0.5, 1.5, 1], blue: [0.5, 1.5, 1]
@@ -254,7 +254,7 @@ BarWidget {
     // The marker sits in the login session's runtime directory, so a shell
     // restart is not a startup. noclobber makes one of several bars win.
     id: startupCheck
-    command: ["bash", "-c", "set -o noclobber; : 2>/dev/null > \"${XDG_RUNTIME_DIR:-/tmp}/omarchy-picture-started\" && echo first"]
+    command: ["bash", "-c", "set -o noclobber; : 2>/dev/null > \"${XDG_RUNTIME_DIR:-/tmp}/omarchy-shade-started\" && echo first"]
     stdout: StdioCollector {
       onStreamFinished: {
         if (String(text || "").trim() !== "first") return
@@ -676,7 +676,7 @@ BarWidget {
   Process {
     id: applier
     stderr: SplitParser {
-      onRead: function(line) { if (String(line).trim() !== "") console.warn("picture:", String(line)) }
+      onRead: function(line) { if (String(line).trim() !== "") console.warn("shade:", String(line)) }
     }
     onExited: {
       if (root.queuedCommand) {
@@ -703,13 +703,13 @@ BarWidget {
   }
 
   IpcHandler {
-    target: "picture"
+    target: "shade"
 
     function show(): void { root.open() }
     function hide(): void { root.close() }
     function toggle(): void { root.setEnabled(!root.pictureEnabled) }
     function reset(): void { root.resetAll() }
-    // omarchy-shell picture preset Movie
+    // omarchy-shell shade preset Movie
     function preset(name: string): string {
       var index = root.presetIndex(root.cleanName(name))
       if (index === -1) return "no preset named " + root.cleanName(name)
@@ -740,7 +740,7 @@ BarWidget {
       for (var i = 0; i < root.presets.length; i++) names.push(root.presets[i].name)
       return names.join("\n")
     }
-    // omarchy-shell picture defaultPreset Daytime   ("none" keeps the last used picture)
+    // omarchy-shell shade defaultPreset Daytime   ("none" keeps the last used picture)
     function defaultPreset(name: string): string {
       var clean = root.cleanName(name)
       if (clean === "" || clean === "none") {
@@ -752,12 +752,12 @@ BarWidget {
       root.persist()
       return root.defaultPreset === "" ? "none" : root.defaultPreset
     }
-    // omarchy-shell picture schedule on|off
+    // omarchy-shell shade schedule on|off
     function schedule(enabled: string): string {
       root.setScheduleEnabled(enabled === "on" || enabled === "true")
       return root.scheduleEnabled ? "on" : "off"
     }
-    // omarchy-shell picture adjust contrast 1.15
+    // omarchy-shell shade adjust contrast 1.15
     function adjust(name: string, value: string): string {
       var range = root.controls[name]
       if (!range || !isFinite(Number(value))) return "usage: adjust " + root.controlNames.join("|") + " <number>"

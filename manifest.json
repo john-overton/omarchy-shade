@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "john.picture",
-  "name": "Picture",
+  "id": "john.shade",
+  "name": "Shade",
   "version": "1.0.0",
   "author": "john",
   "license": "MIT",
@@ -9,7 +9,7 @@
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {
-    "displayName": "Picture",
+    "displayName": "Shade",
     "description": "Brightness, contrast, saturation, gamma, warmth, tint and red, green, blue for the whole screen.",
     "category": "System",
     "allowMultiple": false,

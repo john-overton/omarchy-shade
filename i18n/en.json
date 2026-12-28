@@ -1,6 +1,6 @@
 {
-  "title": "Picture",
-  "tooltip": "Picture and color: brightness, contrast, saturation, gamma, warmth, tint, red, green, blue. Right-click to switch the adjustments on or off.",
+  "title": "Shade",
+  "tooltip": "Shade: brightness, contrast, saturation, gamma, warmth, tint, red, green, blue. Right-click to switch the adjustments on or off.",
   "meta.unchanged": "No adjustments",
   "meta.on": "Adjustments on",
   "meta.off": "Adjustments off",

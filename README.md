@@ -34,19 +34,19 @@ Names and start times are typed into Omarchy's own input prompt, since a bar pop
 
 ## Scripting
 
-The widget registers the `picture` IPC target, for keybindings and scripts:
+The widget registers the `shade` IPC target, for keybindings and scripts:
 
 ```bash
-omarchy-shell picture toggle                 # adjustments off / on
-omarchy-shell picture reset                  # every slider back to normal
-omarchy-shell picture adjust contrast 1.15   # brightness|contrast|saturation|gamma|warmth|tint|red|green|blue
-omarchy-shell picture preset "Night"         # apply a preset
-omarchy-shell picture savePreset "Night"     # save the current sliders under a name
-omarchy-shell picture deletePreset "Night"
-omarchy-shell picture presets                # list them
-omarchy-shell picture defaultPreset "Daytime" # preset loaded at login; "none" keeps the last used picture
-omarchy-shell picture schedule on            # or off
-omarchy-shell picture show                   # open the popup; hide closes it
+omarchy-shell shade toggle                 # adjustments off / on
+omarchy-shell shade reset                  # every slider back to normal
+omarchy-shell shade adjust contrast 1.15   # brightness|contrast|saturation|gamma|warmth|tint|red|green|blue
+omarchy-shell shade preset "Night"         # apply a preset
+omarchy-shell shade savePreset "Night"     # save the current sliders under a name
+omarchy-shell shade deletePreset "Night"
+omarchy-shell shade presets                # list them
+omarchy-shell shade defaultPreset "Daytime" # preset loaded at login; "none" keeps the last used picture
+omarchy-shell shade schedule on            # or off
+omarchy-shell shade show                   # open the popup; hide closes it
 ```
 
 Gains are around `1.0` (0.5 to 1.5; saturation 0 to 2). Warmth and tint run from `-1` to `1` around `0`.
@@ -61,7 +61,7 @@ Gains are around `1.0` (0.5 to 1.5; saturation 0 to 2). Warmth and tint run from
 
 ## How it works
 
-Hyprland takes no shader parameters, so `picture-apply` writes the numbers into a small generated GLSL file under `~/.local/state/omarchy-picture/` and points `decoration.screen_shader` at it. Hyprland drops the shader on every config reload, so the widget puts it back when one is announced. Settings, presets and the schedule live in the widget's entry in `~/.config/omarchy/shell.json`.
+Hyprland takes no shader parameters, so `shade-apply` writes the numbers into a small generated GLSL file under `~/.local/state/omarchy-shade/` and points `decoration.screen_shader` at it. Hyprland drops the shader on every config reload, so the widget puts it back when one is announced. Settings, presets and the schedule live in the widget's entry in `~/.config/omarchy/shell.json`.
 
 ## Development
 
