@@ -1,0 +1,13 @@
+#!/bin/bash
+# Mirror this checkout into the shell's plugin folder, where Omarchy loads
+# plugins from. Follow with `omarchy restart shell` to load changed QML.
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+id=$(jq -r .id "$here/manifest.json")
+dest="${OMARCHY_PLUGIN_DIR:-$HOME/.config/omarchy/plugins}/$id"
+
+mkdir -p "$dest"
+rsync -a --delete --exclude .git --exclude .gitignore --exclude dev --exclude README.md --exclude LICENSE \
+  "$here/" "$dest/"
+echo "synced to $dest"

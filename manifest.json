@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "john.picture",
+  "name": "Picture",
+  "version": "1.0.0",
+  "author": "john",
+  "license": "MIT",
+  "description": "Screen-wide brightness, contrast, saturation, gamma, warmth, tint and red, green, blue sliders, applied as a Hyprland screen shader.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Picture",
+    "description": "Brightness, contrast, saturation, gamma, warmth, tint and red, green, blue for the whole screen.",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
